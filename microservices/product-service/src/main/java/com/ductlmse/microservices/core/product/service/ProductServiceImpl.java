@@ -7,10 +7,17 @@ import com.ductlmse.microservices.core.product.repositories.entities.ProductEnti
 import com.ductlmse.microservices.core.product.repositories.repository.ProductRepository;
 import com.ductlmse.microservices.utils.services.ServiceUtils;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.reactive.resource.NoResourceFoundException;
+import reactor.core.publisher.Mono;
 
-@RequiredArgsConstructor
+import java.util.DuplicateFormatFlagsException;
+import java.util.logging.Level;
+
+@Slf4j
 @RestController
+@RequiredArgsConstructor
 public class ProductServiceImpl implements ProductService {
     private final ProductRepository productRepository;
     private final ProductMapper productMapper;
@@ -18,19 +25,29 @@ public class ProductServiceImpl implements ProductService {
 
 
     @Override
-    public Product getProduct(int productId) {
-        System.out.println("Get product by id: " + productId);
-        return new Product(
-                productId,
-                "name-" + productId,
-                123, this.serviceUtils.getServiceAddress());
+    public Mono<Product> getProduct(int productId) {
+
+        if (productId < 1) {
+            throw new IllegalArgumentException("productId must be greater than 0");
+        }
+
+        return this.productRepository
+                .findProductById(productId)
+                .switchIfEmpty(Mono.error(new NoResourceFoundException("There no for productId: " + productId)))
+                .log(log.getName(), Level.FINE)
+                .map(this.productMapper::entityToApi);
+
     }
 
     @Override
-    public Product createProduct(ProductAggregate product) {
+    public Mono<Product> createProduct(ProductAggregate product) {
         ProductEntity productEntity = productMapper.apiToEntity(product);
-        ProductEntity save = productRepository.save(productEntity);
-        return productMapper.entityToApi(save);
+        return productRepository.save(productEntity)
+                .log(log.getName(), Level.FINE).log(log.getName(), Level.FINE)
+                .onErrorMap(
+                        DuplicateFormatFlagsException.class,
+                        ex -> new IllegalArgumentException("Duplicate format flag: " + ex.getLocalizedMessage()))
+                .map(this.productMapper::entityToApi);
     }
 
     @Override

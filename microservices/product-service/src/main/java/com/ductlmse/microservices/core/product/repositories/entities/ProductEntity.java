@@ -1,11 +1,15 @@
 package com.ductlmse.microservices.core.product.repositories.entities;
 
 
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.Version;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
 
+@Getter
+@NoArgsConstructor
 @Document(collection = "products")
 public class ProductEntity {
     @Id
@@ -21,25 +25,5 @@ public class ProductEntity {
         this.productId = productId;
         this.name = name;
         this.weight = weight;
-    }
-
-    public String getId() {
-        return id;
-    }
-
-    public int getVersion() {
-        return version;
-    }
-
-    public String getProductId() {
-        return productId;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public int getWeight() {
-        return weight;
     }
 }

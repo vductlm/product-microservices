@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.*;
+import reactor.core.publisher.Mono;
 
 public interface ProductCompositeService {
 
@@ -24,7 +25,7 @@ public interface ProductCompositeService {
     })
     @Tag(name = "ProductComposite", description = "Rest Api for composite information.")
     @GetMapping(value = "/product-composite/{productId}", produces = "application/json")
-    ProductAggregate getProduct(@PathVariable int productId);
+    Mono<ProductAggregate> getProduct(@PathVariable int productId);
 
     @Operation(
             summary = "${api.product-composite.create-composite-product.description}",
@@ -37,5 +38,7 @@ public interface ProductCompositeService {
             value    = "/product-composite",
             consumes = "application/json")
     void createProduct(@RequestBody ProductAggregate body);
+
+
 
 }

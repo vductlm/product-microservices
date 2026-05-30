@@ -6,15 +6,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.data.mongo.DataMongoTest;
-
-import java.security.PEMRecord;
-import java.util.Optional;
+import reactor.test.StepVerifier;
 
 @DataMongoTest
-public class PersistenceTests {
+public class PersistenceTests extends MongoDbTestBase {
     @Autowired
     private ProductRepository productRepository;
-    private ProductEntity productEntity;
 
     @BeforeEach
     void setUp() {
@@ -24,11 +21,29 @@ public class PersistenceTests {
     }
 
     @Test
+    void findProductUnitTest() {
+        final ProductEntity product = this.productRepository.findById(1).block();
+
+        StepVerifier.create(this.productRepository.findById(1))
+                .expectNextMatches(it -> areProductEqual(it, product))
+                .verifyComplete();
+
+    }
+
+    private boolean areProductEqual(ProductEntity expectedEntity, ProductEntity actualEntity) {
+        return
+                (expectedEntity.getId().equals(actualEntity.getId()))
+                        && (expectedEntity.getVersion() == actualEntity.getVersion())
+                        && (expectedEntity.getProductId() == actualEntity.getProductId())
+                        && (expectedEntity.getName().equals(actualEntity.getName()))
+                        && (expectedEntity.getWeight() == actualEntity.getWeight());
+    }
+
+    @Test
     void create() {
         ProductEntity product = new ProductEntity(2, "n", 2);
-        productRepository.save(product);
-        Optional<ProductEntity> existedProduct = productRepository.findById(1L);
-
+        ProductEntity newEntity = productRepository.save(product).block();
+        ProductEntity existedProduct = productRepository.findById(1).block();
 
     }
 }

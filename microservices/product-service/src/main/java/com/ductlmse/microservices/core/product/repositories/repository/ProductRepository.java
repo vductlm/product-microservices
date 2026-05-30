@@ -1,16 +1,15 @@
 package com.ductlmse.microservices.core.product.repositories.repository;
 
 import com.ductlmse.microservices.core.product.repositories.entities.ProductEntity;
-import org.springframework.data.repository.CrudRepository;
 import org.springframework.data.repository.PagingAndSortingRepository;
+import org.springframework.data.repository.reactive.ReactiveCrudRepository;
 import org.springframework.stereotype.Repository;
-
-import java.util.Optional;
+import reactor.core.publisher.Mono;
 
 @Repository
 public interface ProductRepository extends
-        PagingAndSortingRepository<ProductEntity, Long>,
-        CrudRepository<ProductEntity, Long> {
+        PagingAndSortingRepository<ProductEntity, Integer>,
+        ReactiveCrudRepository<ProductEntity, Integer> {
 
-    Optional<ProductEntity> findProductById(Long id);
+    Mono<ProductEntity> findProductById(int id);
 }

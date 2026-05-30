@@ -8,15 +8,18 @@ import org.springframework.web.client.RestTemplate;
 
 @SpringBootApplication
 @ComponentScan(value = "com.ductlmse")
-public class ReviewServiceApplication {
+public class ProductCompositeApplication {
+
+
 
 	public static void main(String[] args) {
-		SpringApplication.run(ReviewServiceApplication.class, args);
+		SpringApplication.run(ProductCompositeApplication.class, args);
 	}
 
 	@Bean
 	RestTemplate restTemplate() {
 		return new RestTemplate();
 	}
+
 
 }
