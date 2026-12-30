@@ -4,6 +4,7 @@ import com.ductlmse.microservice.core.review.repositories.ReviewEntity;
 import com.ductlmse.microservice.core.review.repositories.ReviewRepository;
 import com.ductlmse.microservices.api.core.review.Review;
 import com.ductlmse.microservices.api.core.review.ReviewService;
+import com.ductlmse.microservices.api.mapper.ReviewMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;

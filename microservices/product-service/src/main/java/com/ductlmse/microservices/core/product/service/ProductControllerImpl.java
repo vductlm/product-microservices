@@ -2,7 +2,7 @@ package com.ductlmse.microservices.core.product.service;
 
 import com.ductlmse.microservices.api.composite.product.ProductAggregate;
 import com.ductlmse.microservices.api.core.product.Product;
-import com.ductlmse.microservices.api.core.product.ProductService;
+import com.ductlmse.microservices.api.core.product.IProductController;
 import com.ductlmse.microservices.core.product.repositories.entities.ProductEntity;
 import com.ductlmse.microservices.core.product.repositories.repository.ProductRepository;
 import com.ductlmse.microservices.utils.services.ServiceUtils;
@@ -18,7 +18,7 @@ import java.util.logging.Level;
 @Slf4j
 @RestController
 @RequiredArgsConstructor
-public class ProductServiceImpl implements ProductService {
+public class ProductControllerImpl implements IProductController {
     private final ProductRepository productRepository;
     private final ProductMapper productMapper;
     private final ServiceUtils serviceUtils;
@@ -51,8 +51,8 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public void deleteProduct(int productId) {
-
+    public Mono<Integer> deleteProduct(int productId) {
+        return Mono.just(productId);
     }
 
 

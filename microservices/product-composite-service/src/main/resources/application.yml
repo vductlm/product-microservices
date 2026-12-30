@@ -64,7 +64,9 @@ api:
             ## Negative product ids
             422 - An **Unprocessable Entity** error will be returned
     
-
+spring.cloud.stream.bindings.products-out-0.producer:
+  partition-key-expression: headers['partitionKey']
+  partition-count: 2
 ---
 spring:
   config:

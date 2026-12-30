@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class ProductEntityServiceApplicationTests {
+class ProductEntityServiceApplicationTests extends MongoDbTestBase {
 
 	@Test
 	void contextLoads() {

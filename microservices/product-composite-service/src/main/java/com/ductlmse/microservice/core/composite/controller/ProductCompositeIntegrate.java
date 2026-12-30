@@ -1,8 +1,8 @@
 package com.ductlmse.microservice.core.composite.controller;
 
-import com.ductlmse.microservices.api.composite.product.ProductAggregate;
+import com.ductlmse.microservices.api.core.event.Event;
+import com.ductlmse.microservices.api.core.product.IProductController;
 import com.ductlmse.microservices.api.core.product.Product;
-import com.ductlmse.microservices.api.core.product.ProductService;
 import com.ductlmse.microservices.api.core.recommendation.Recommendation;
 import com.ductlmse.microservices.api.core.recommendation.RecommendationService;
 import com.ductlmse.microservices.api.core.review.Review;
@@ -11,22 +11,32 @@ import com.ductlmse.microservices.utils.services.ServiceUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cloud.stream.function.StreamBridge;
+import org.springframework.messaging.Message;
+import org.springframework.messaging.support.MessageBuilder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Scheduler;
 
 import java.util.logging.Level;
 
 @Slf4j
 @Component
 @RequiredArgsConstructor
-public class ProductCompositeIntegrate implements ProductService, RecommendationService, ReviewService {
+public class ProductCompositeIntegrate implements IProductController, RecommendationService, ReviewService {
 
     private final RestTemplate restTemplate;
+//    private final WebClient webClient;
     private final ServiceUtils serviceUtils;
+    private final StreamBridge streamBridge;
+
+    private final Scheduler publishEventScheduler;
+
+
 
     @Value("${app.product-service.host}")
     private String productServiceUrl;
@@ -96,12 +106,25 @@ public class ProductCompositeIntegrate implements ProductService, Recommendation
     }
 
     @Override
-    public Mono<Product> createProduct(ProductAggregate product) {
-        return null;
+    public Mono<Product> createProduct(Product product) {
+
+        return Mono.fromCallable(() -> {
+            sendMessage("products-out-0", new Event<>(Event.Type.CREATE, product.getProductId(), product));
+            return product;
+        }).subscribeOn(this.publishEventScheduler);
     }
 
     @Override
-    public void deleteProduct(int productId) {
-
+    public Mono<Integer> deleteProduct(int productId) {
+        return null;
     }
+
+    private void sendMessage(String bindingName, Event event) {
+        log.info(bindingName + ": " + event);
+        Message<Event> partitionKey = MessageBuilder.withPayload(event)
+                .setHeader("partitionKey", event.getEventType())
+                .build();
+        streamBridge.send(bindingName, partitionKey);
+    }
+
 }

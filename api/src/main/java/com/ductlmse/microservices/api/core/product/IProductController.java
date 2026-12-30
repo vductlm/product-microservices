@@ -1,11 +1,10 @@
 package com.ductlmse.microservices.api.core.product;
 
-import com.ductlmse.microservices.api.composite.product.ProductAggregate;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Mono;
 
-public interface ProductService {
+public interface IProductController {
 
     @GetMapping(
             value = "/product/{productId}",
@@ -22,9 +21,9 @@ public interface ProductService {
             value = "/product-composite",
             consumes = "application/json"
     )
-    Mono<Product> createProduct(@RequestBody ProductAggregate product);
+    Mono<Product> createProduct(@RequestBody Product product);
 
     @DeleteMapping("/product/{productId}")
-    void deleteProduct(@PathVariable int productId);
+    Mono<Integer> deleteProduct(@PathVariable int productId);
 
 }
